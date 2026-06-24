@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blast Furnace AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+  background: linear-gradient(135deg, #0a0a0a, #0f172a);
+}
+
+.glass {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 10px #3b82f6;
+}
+</style>
+</head>
+
+<body class="text-white flex items-center justify-center min-h-screen">
+
+<div class="glass p-8 rounded-xl w-[500px]">
+
+<h1 class="text-3xl font-bold text-center mb-6 text-blue-400">
+AI ASSISTED BLAST FURNACE OPTIMIZATION SYSTEM
+</h1>
+
+<div class="space-y-4">
+
+  <input id="coke" type="number" min="300" max="500" step="1"
+  placeholder="Coke Rate (300–500 kg/thm)"
+  class="w-full mb-3 p-3 rounded bg-gray-900 border border-gray-700">
+
+<input id="air" type="number" min="800" max="1400" step="10"
+  placeholder="Air Blast (800–1400 Nm³/thm)"
+  class="w-full mb-3 p-3 rounded bg-gray-900 border border-gray-700">
+
+<input id="ore_grade" type="number" min="55" max="68" step="0.1"
+  placeholder="Ore Grade (55–68 %Fe)"
+  class="w-full mb-3 p-3 rounded bg-gray-900 border border-gray-700">
+
+<input id="ore_mass" type="number" min="1400" max="1900" step="10"
+  placeholder="Ore Mass (1400–1900 kg/thm)"
+  class="w-full mb-6 p-3 rounded bg-gray-900 border border-gray-700">
+
+</div>
+
+<button onclick="predict()" 
+class="w-full mt-6 bg-blue-600 hover:bg-blue-700 py-3 rounded text-lg font-semibold transition">
+Predict
+</button>
+
+</div>
+
+<script>
+async function predict() {
+
+  const data = {
+    coke: parseFloat(document.getElementById("coke").value),
+    air: parseFloat(document.getElementById("air").value),
+    ore_grade: parseFloat(document.getElementById("ore_grade").value),
+    ore_mass: parseFloat(document.getElementById("ore_mass").value)
+  };
+
+  const res = await fetch("http://127.0.0.1:5000/predict", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+
+  localStorage.setItem("result", JSON.stringify(result));
+  window.location.href = "result.html";
+}
+function validateInputs(coke, air, ore_grade, ore_mass) {
+
+  if (coke < 300 || coke > 500) {
+    alert("Coke rate must be between 300–500 kg/thm");
+    return false;
+  }
+
+  if (air < 800 || air > 1400) {
+    alert("Air blast must be between 800–1400 Nm³/thm");
+    return false;
+  }
+
+  if (ore_grade < 55 || ore_grade > 68) {
+    alert("Ore grade must be between 55–68%");
+    return false;
+  }
+
+  if (ore_mass < 1400 || ore_mass > 1900) {
+    alert("Ore mass must be between 1400–1900 kg/thm");
+    return false;
+  }
+
+  return true;
+}
+</script>
+
+</body>
+</html>

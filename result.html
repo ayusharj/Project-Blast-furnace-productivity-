@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Results</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+  background: linear-gradient(135deg, #0B0F19, #111827);
+}
+
+/* Radial Progress */
+.circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: conic-gradient(#3B82F6 0deg, #1F2937 0deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pop 1s ease;
+}
+
+.inner {
+  width: 120px;
+  height: 120px;
+  background: #0B0F19;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* Animations */
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+</style>
+
+</head>
+
+<body class="text-white flex flex-col items-center justify-center h-screen">
+
+<h1 class="text-3xl mb-10 text-blue-400">
+  Results Dashboard
+</h1>
+
+<div class="flex gap-10">
+
+  <div class="text-center">
+    <div id="prodCircle" class="circle">
+      <div id="prodVal" class="inner"></div>
+    </div>
+    <p class="mt-3">Productivity</p>
+  </div>
+
+  <div class="text-center">
+    <div id="slagCircle" class="circle">
+      <div id="slagVal" class="inner"></div>
+    </div>
+    <p class="mt-3">Slag</p>
+  </div>
+
+  <div class="text-center">
+    <div id="gasCircle" class="circle">
+      <div id="gasVal" class="inner"></div>
+    </div>
+    <p class="mt-3">Gas</p>
+  </div>
+
+</div>
+
+<script>
+const result = JSON.parse(localStorage.getItem("result"));
+
+// Normalize for angles
+function getAngle(value, max) {
+  return (value / max) * 360;
+}
+
+function animateCircle(id, value, max, label) {
+  let angle = getAngle(value, max);
+
+  document.getElementById(id).style.background =
+    `conic-gradient(#3B82F6 ${angle}deg, #1F2937 ${angle}deg)`;
+
+  document.getElementById(label).innerText = value;
+}
+
+animateCircle("prodCircle", result.productivity, 4, "prodVal");
+animateCircle("slagCircle", result.slag, 2000, "slagVal");
+animateCircle("gasCircle", result.gas, 3000, "gasVal");
+</script>
+
+</body>
+</html>
